@@ -74,10 +74,70 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .toggles input{width:auto;accent-color:var(--accent)}
 .note{font-size:.84rem;color:var(--muted);margin:0;text-align:center;min-height:1.4em}
 .warn{font-size:.82rem;color:var(--muted);margin:14px 0 0}
+
+/* ===== Splash screen ===== */
+#splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#0f93ab 0%,#075a6a 100%);color:#fff;transition:opacity .5s ease,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash svg{width:132px;height:auto;overflow:visible;display:block}
+#splash .sp-ring{fill:none;stroke:#fff;stroke-width:8}
+#splash .sp-title{font-family:var(--f-display);font-weight:800;font-size:1.7rem;margin-top:18px;opacity:0}
+#splash .sp-sub{font-size:.85rem;letter-spacing:.14em;color:#d3eef3;opacity:0;margin-top:2px}
+#splash .sp-bar{width:130px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:18px}
+#splash .sp-bar i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
 </style>
 
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <svg viewBox="130 90 252 340" xmlns="http://www.w3.org/2000/svg">
+    <ellipse class="sp-ring" cx="256" cy="396" rx="74" ry="13" opacity=".75"/>
+    <ellipse id="spR1" class="sp-ring" cx="256" cy="396" rx="74" ry="13" opacity="0"/>
+    <ellipse id="spR2" class="sp-ring" cx="256" cy="396" rx="74" ry="13" opacity="0"/>
+    <g id="spDrop">
+      <path d="M256 118C256 118 168 214 168 282A88 88 0 0 0 344 282C344 214 256 118 256 118Z" fill="#fff"/>
+      <path d="M212 286Q214 312 244 325" fill="none" stroke="#2fa8c4" stroke-width="16" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div class="sp-title" id="spTitle">حاسبة القطرات</div>
+  <div class="sp-sub" id="spSub">NURSE SEIF</div>
+  <div class="sp-bar"><i id="spBar"></i></div>
+</div>
+<script>
+(function(){
+  var s=document.getElementById('splash');if(!s)return;
+  var drop=document.getElementById('spDrop'),r1=document.getElementById('spR1'),r2=document.getElementById('spR2'),
+      bar=document.getElementById('spBar'),ti=document.getElementById('spTitle'),su=document.getElementById('spSub');
+  var DUR=2.6, t0=null, loaded=false, closing=false;
+  function clamp(x){return x<0?0:x>1?1:x}
+  function ring(el,p){ // ripple expanding around the base of the drop
+    var sc=.6+1.1*p;
+    el.setAttribute('transform','translate(256 396) scale('+sc+') translate(-256 -396)');
+    el.setAttribute('opacity',(.7*(1-p)).toFixed(3));
+  }
+  function frame(now){
+    if(t0===null)t0=now;
+    var t=(now-t0)/1000;
+    // drop floats gently up and down
+    var y=-7*Math.sin(t*Math.PI*1.1);
+    drop.setAttribute('transform','translate(0 '+y.toFixed(2)+')');
+    // two ripples, staggered
+    ring(r1,(t/1.5)%1);
+    ring(r2,((t+.75)/1.5)%1);
+    // loading bar (ease-out)
+    var q=clamp((t-.2)/(DUR-.4)); bar.style.width=(100*(1-Math.pow(1-q,2.2))).toFixed(1)+'%';
+    // text fade-in
+    ti.style.opacity=clamp((t-.25)/.5); su.style.opacity=clamp((t-.5)/.5);
+    if(t>=DUR && loaded && !closing){closing=true;s.classList.add('hide');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},650);return}
+    if(!closing)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  function ready(){loaded=true}
+  if(document.readyState==='complete')ready();else window.addEventListener('load',ready);
+  setTimeout(ready,4000);
+})();
+</script>
+
 <div class="wrap">
   <div class="top">
     <div>
