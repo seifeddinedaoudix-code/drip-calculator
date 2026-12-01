@@ -75,6 +75,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .note{font-size:.84rem;color:var(--muted);margin:0;text-align:center;min-height:1.4em}
 .warn{font-size:.82rem;color:var(--muted);margin:14px 0 0}
 
+/* ===== End-of-fluid alarm ===== */
+.alm-row{display:grid;grid-template-columns:1fr;gap:12px}
+.almMsg{font-size:.88rem;color:var(--ok);margin:12px 0 0;min-height:1.4em}
+.almMsg.bad{color:var(--alert)}
+
 /* ===== Splash screen ===== */
 #splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#0f93ab 0%,#075a6a 100%);color:#fff;transition:opacity .5s ease,visibility .5s}
@@ -201,8 +206,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
         <div class="formula" id="formula" dir="ltr"></div>
         <p class="warn" data-i="warn"></p>
       </section>
+
     </div>
 
+    <div class="col">
     <section class="card stage" aria-labelledby="h-viz">
       <h2 id="h-viz" style="align-self:flex-start" data-i="viz"></h2>
       <div class="chamber" id="chamber">
@@ -228,6 +235,26 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
         <p class="note" id="note"></p>
       </div>
     </section>
+
+      <section class="card" aria-labelledby="h-alm">
+        <h2 id="h-alm" data-i="alm"></h2>
+        <div class="alm-row">
+          <div class="field">
+            <label for="almLead" data-i="almLead"></label>
+            <select id="almLead">
+              <option value="5" data-i="m5"></option>
+              <option value="10" data-i="m10" selected></option>
+              <option value="15" data-i="m15"></option>
+              <option value="20" data-i="m20"></option>
+              <option value="30" data-i="m30"></option>
+            </select>
+          </div>
+          <button type="button" class="go" id="almBtn" data-i="almBtn"></button>
+        </div>
+        <p class="almMsg" id="almMsg" role="status" aria-live="polite"></p>
+        <span class="hint" data-i="almHint"></span>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -248,7 +275,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
       vibBlocked:'المتصفح رفض الاهتزاز. افتح الصفحة مباشرة في Chrome (ماشي داخل تطبيق أو معاينة)، وتأكد أن الهاتف ليس في وضع الصامت وأن «الاهتزاز عند اللمس» مفعّل.',
       noVib:'iPhone لا يسمح للمواقع بالاهتزاز. استعمل الصوت (ارفع الصوت وتأكد أن زر الصامت مقفل) أو الوميض.',
       yesVib:'الاهتزاز يشتغل في Chrome على أندرويد. حافظ على الشاشة مفتوحة.',
-      errVal:'أدخل حجما ومدة أكبر من صفر.',errFast:'الإيقاع سريع جدا. تحقق من المعطيات.',errSlow:'الإيقاع بطيء جدا. تحقق من المعطيات.'},
+      errVal:'أدخل حجما ومدة أكبر من صفر.',errFast:'الإيقاع سريع جدا. تحقق من المعطيات.',errSlow:'الإيقاع بطيء جدا. تحقق من المعطيات.',
+      alm:'منبه نهاية المصل',almLead:'نبّهني قبل نهاية المصل بـ',m5:'5 دقائق',m10:'10 دقائق',m15:'15 دقيقة',m20:'20 دقيقة',m30:'30 دقيقة',
+      almBtn:'اضبط المنبه في الهاتف',
+      almHint:'يحسب الوقت من لحظة الضغط، أي عند بداية تركيب المصل. المنبه يُضاف لتطبيق الساعة ويرنّ حتى لو أغلقت التطبيق.',
+      almLabel:'المصل يقارب على الانتهاء',
+      almOk:'أُرسل المنبه لتطبيق الساعة على {a} (المصل ينتهي حوالي {e}). تأكد من ظهوره في تطبيق الساعة.',
+      almWeb:'في المتصفح: سيرنّ التنبيه على {a} فقط إذا بقيت هذه الصفحة مفتوحة. للمنبه الحقيقي استعمل تطبيق الأندرويد.',
+      almErrShort:'مدة المصل أقصر من وقت التنبيه. اختر وقتا أقل.',almErrLong:'المنبه يدعم مدة أقل من 24 ساعة.',
+      almErrNative:'تعذّر فتح تطبيق الساعة. ضبط المنبه يدويا.',almRing:'المصل يقارب على الانتهاء'},
     fr:{title:'Calculateur de gouttes',
       sub:'Entrez le volume, la durée et le type de perfuseur. Le débit en gouttes par minute est calculé, puis le téléphone vibre à chaque goutte pour régler le rythme.',
       in:'Données',vol:'Volume total (mL)',hrs:'Durée : heures',mins:'minutes',df:'Facteur de goutte (gttes/mL)',
@@ -263,7 +298,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
       vibBlocked:'Le navigateur a refusé la vibration. Ouvrez la page directement dans Chrome (pas dans une application), vérifiez que le téléphone n’est pas en silencieux et que le retour haptique est activé.',
       noVib:'L’iPhone n’autorise pas la vibration sur les sites web. Utilisez le son (volume monté, mode silencieux désactivé) ou le flash.',
       yesVib:'La vibration fonctionne sur Chrome Android. Gardez l’écran allumé.',
-      errVal:'Entrez un volume et une durée supérieurs à zéro.',errFast:'Rythme trop rapide. Vérifiez les données.',errSlow:'Rythme trop lent. Vérifiez les données.'},
+      errVal:'Entrez un volume et une durée supérieurs à zéro.',errFast:'Rythme trop rapide. Vérifiez les données.',errSlow:'Rythme trop lent. Vérifiez les données.',
+      alm:'Alarme fin de perfusion',almLead:'M’alerter avant la fin de',m5:'5 minutes',m10:'10 minutes',m15:'15 minutes',m20:'20 minutes',m30:'30 minutes',
+      almBtn:'Programmer l’alarme du téléphone',
+      almHint:'Le temps est compté à partir de l’appui, c’est-à-dire au début de la perfusion. L’alarme est ajoutée à l’application Horloge et sonne même si l’application est fermée.',
+      almLabel:'Perfusion bientôt terminée',
+      almOk:'Alarme envoyée à l’application Horloge pour {a} (fin de perfusion vers {e}). Vérifiez qu’elle apparaît dans Horloge.',
+      almWeb:'Dans le navigateur : l’alerte sonnera à {a} seulement si cette page reste ouverte. Pour une vraie alarme, utilisez l’application Android.',
+      almErrShort:'La durée est plus courte que le délai d’alerte. Choisissez un délai plus court.',almErrLong:'L’alarme prend en charge une durée de moins de 24 h.',
+      almErrNative:'Impossible d’ouvrir l’application Horloge. Réglez l’alarme manuellement.',almRing:'Perfusion bientôt terminée'},
     en:{title:'Drip Rate Calculator',
       sub:'Enter the fluid volume, the time and the drip set type. It gives you drops per minute, then your phone vibrates on every drop so you can match the rhythm by eye.',
       in:'Inputs',vol:'Total volume (mL)',hrs:'Time: hours',mins:'minutes',df:'Drop factor (gtt/mL)',
@@ -278,7 +321,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
       vibBlocked:'The browser refused to vibrate. Open the page directly in Chrome (not inside an app or preview), make sure the phone is not on silent and touch feedback is on.',
       noVib:'iPhone does not let websites vibrate. Use sound (volume up, silent mode off) or flash.',
       yesVib:'Vibration works in Chrome on Android. Keep the screen on.',
-      errVal:'Enter a volume and a time greater than zero.',errFast:'Rate is too fast. Check the inputs.',errSlow:'Rate is too slow. Check the inputs.'}
+      errVal:'Enter a volume and a time greater than zero.',errFast:'Rate is too fast. Check the inputs.',errSlow:'Rate is too slow. Check the inputs.',
+      alm:'End-of-infusion alarm',almLead:'Alert me before the end by',m5:'5 minutes',m10:'10 minutes',m15:'15 minutes',m20:'20 minutes',m30:'30 minutes',
+      almBtn:'Set a phone alarm',
+      almHint:'Time is counted from the moment you tap, i.e. when the infusion starts. The alarm is added to the Clock app and rings even if this app is closed.',
+      almLabel:'Infusion almost finished',
+      almOk:'Alarm sent to the Clock app for {a} (infusion ends around {e}). Check that it appears in the Clock app.',
+      almWeb:'In the browser: the alert will ring at {a} only if this page stays open. For a real alarm use the Android app.',
+      almErrShort:'The infusion time is shorter than the alert lead time. Pick a shorter lead.',almErrLong:'The alarm supports durations under 24 hours.',
+      almErrNative:'Could not open the Clock app. Set the alarm manually.',almRing:'Infusion almost finished'}
   };
   var lang='ar';
   try{var s=localStorage.getItem('drip-lang');if(s&&T[s])lang=s}catch(e){}
@@ -443,6 +494,43 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     var r=false;
     try{r=canVib&&navigator.vibrate([250,120,250])}catch(e){r=false}
     $('note').textContent=!canVib?t('noVib'):(r?t('vibOk'):t('vibBlocked'));
+  });
+
+  /* ===== End-of-fluid alarm ===== */
+  var almBtn=$('almBtn'),almSel=$('almLead'),almMsg=$('almMsg'),almTimer=null;
+  function pad(n){return (n<10?'0':'')+n}
+  function hm(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
+  function almShow(text,bad){almMsg.textContent=text;almMsg.className='almMsg'+(bad?' bad':'')}
+  function almRing(){
+    var i;
+    for(i=0;i<8;i++){(function(k){setTimeout(function(){
+      try{ensureAudio();var o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime;
+        o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.4,n);g.gain.exponentialRampToValueAtTime(.001,n+.5);
+        o.connect(g);g.connect(actx.destination);o.start(n);o.stop(n+.55)}catch(e){}
+      try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}
+    },k*1200)})(i)}
+    almShow(t('almRing'),true);
+  }
+  almBtn.addEventListener('click',function(){
+    var h=parseFloat(hrs.value)||0,m=parseFloat(mins.value)||0,tt=h*60+m,lead=parseInt(almSel.value,10);
+    if(!rate||!(tt>0)){almShow(err.textContent||t('errVal'),true);return}
+    if(tt>=1440){almShow(t('almErrLong'),true);return}
+    if(tt-lead<1){almShow(t('almErrShort'),true);return}
+    var now=Date.now();
+    var at=new Date(Math.round((now+(tt-lead)*60000)/60000)*60000);
+    var end=new Date(now+tt*60000);
+    var nat=window.DripAlarmNative,res='';
+    if(nat&&typeof nat.setAlarm==='function'){
+      try{res=String(nat.setAlarm(at.getHours(),at.getMinutes(),t('almLabel')))}catch(e){res='error'}
+      if(res==='ok')almShow(t('almOk').replace('{a}',hm(at)).replace('{e}',hm(end)),false);
+      else almShow(t('almErrNative'),true);
+      return;
+    }
+    /* Browser fallback: only works while this page stays open. */
+    unlockAudio();
+    clearTimeout(almTimer);
+    almTimer=setTimeout(almRing,Math.max(0,at.getTime()-Date.now()));
+    almShow(t('almWeb').replace('{a}',hm(at)),false);
   });
   applyLang();calc();
 })();
