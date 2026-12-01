@@ -26,6 +26,7 @@ jobs:
 
       - name: Accept Android licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
       - name: Create the Capacitor project
         run: |
           APP="$RUNNER_TEMP/app"
@@ -43,15 +44,18 @@ jobs:
           APP="$RUNNER_TEMP/app"
           MAIN="$APP/android/app/src/main"
 
-          # Allow vibration
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' "$MAIN/AndroidManifest.xml"
+          # Allow vibration and creating alarms in the Clock app
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />\n</manifest>#' "$MAIN/AndroidManifest.xml"
 
-          # Keep the screen on while the app is open
+          # Keep the screen on + bridge that creates an alarm in the phone's Clock app
           cat > "$MAIN/java/com/nurseseif/drip/MainActivity.java" <<'JAVA'
           package com.nurseseif.drip;
 
+          import android.content.Intent;
           import android.os.Bundle;
+          import android.provider.AlarmClock;
           import android.view.WindowManager;
+          import android.webkit.JavascriptInterface;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
@@ -59,6 +63,25 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  getBridge().getWebView().addJavascriptInterface(new AlarmBridge(), "DripAlarmNative");
+              }
+
+              private class AlarmBridge {
+                  @JavascriptInterface
+                  public String setAlarm(int hour, int minute, String message) {
+                      try {
+                          Intent i = new Intent(AlarmClock.ACTION_SET_ALARM);
+                          i.putExtra(AlarmClock.EXTRA_HOUR, hour);
+                          i.putExtra(AlarmClock.EXTRA_MINUTES, minute);
+                          i.putExtra(AlarmClock.EXTRA_MESSAGE, message);
+                          i.putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(i);
+                          return "ok";
+                      } catch (Exception e) {
+                          return "error";
+                      }
+                  }
               }
           }
           JAVA
